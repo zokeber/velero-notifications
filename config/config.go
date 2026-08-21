@@ -32,6 +32,13 @@ type Config struct {
 			From         string `yaml:"from"`
 			To           string `yaml:"to"`
 		} `yaml:"email"`
+		Telegram struct {
+			Enabled      bool   `yaml:"enabled"`
+			FailuresOnly bool   `yaml:"failures_only"`
+			BotToken     string `yaml:"bot_token"`
+			ChatID       string `yaml:"chat_id"`
+			APIBaseURL   string `yaml:"api_base_url"`
+		} `yaml:"telegram"`
 	} `yaml:"notifications"`
 }
 

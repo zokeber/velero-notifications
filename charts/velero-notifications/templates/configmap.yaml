@@ -40,3 +40,9 @@ data:
         password: {{ .Values.email.password | quote }}
         from: {{ .Values.email.from | quote }}
         to: {{ .Values.email.to | quote }}
+      telegram:
+        enabled: {{ .Values.telegram.enabled | default false }}
+        failures_only: {{ .Values.telegram.failures_only | default false }}
+        bot_token: {{ .Values.telegram.bot_token | quote }}
+        chat_id: {{ .Values.telegram.chat_id | quote }}
+        api_base_url: {{ .Values.telegram.api_base_url | default "https://api.telegram.org" | quote }}

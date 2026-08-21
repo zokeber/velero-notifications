@@ -21,7 +21,7 @@ func main() {
 		log.Fatalf("Failed to retrieve the config.yaml file: %v", err)
 	}
 
-	var notifiers []notifications.Notifier
+	multiNotifier := notifications.NewMultiNotifier()
 
 	if cfg.Notifications.Slack.Enabled {
 		slackNotifier, err := notifications.NewSlackNotifier(notifications.SlackConfig{
@@ -34,7 +34,7 @@ func main() {
 		if err != nil {
 			log.Printf("Failed to initialize Slack notifier: %v", err)
 		} else {
-			notifiers = append(notifiers, slackNotifier)
+			multiNotifier.Add(slackNotifier)
 		}
 	}
 
@@ -52,7 +52,22 @@ func main() {
 		if err != nil {
 			log.Printf("Failed to initialize Email notifier: %v", err)
 		} else {
-			notifiers = append(notifiers, emailNotifier)
+			multiNotifier.Add(emailNotifier)
+		}
+	}
+
+	if cfg.Notifications.Telegram.Enabled {
+		telegramNotifier, err := notifications.NewTelegramNotifier(notifications.TelegramConfig{
+			BotToken:     cfg.Notifications.Telegram.BotToken,
+			ChatID:       cfg.Notifications.Telegram.ChatID,
+			FailuresOnly: cfg.Notifications.Telegram.FailuresOnly,
+			Prefix:       cfg.Notifications.NotificationPrefix,
+			APIBaseURL:   cfg.Notifications.Telegram.APIBaseURL,
+		})
+		if err != nil {
+			log.Printf("Failed to initialize Telegram notifier: %v", err)
+		} else {
+			multiNotifier.Add(telegramNotifier)
 		}
 	}
 
@@ -60,7 +75,7 @@ func main() {
 		cfg.Namespace,
 		cfg.CheckInterval,
 		cfg.Logging.Verbose,
-		notifiers,
+		multiNotifier,
 	)
 
 	if err != nil {
