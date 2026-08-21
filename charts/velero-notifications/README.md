@@ -48,6 +48,11 @@ A Helm chart for deploying the Velero Notifications service
 | slack.failures_only | bool | `false` | A boolean flag that specifies if Slack notifications should only be sent when a backup fails |
 | slack.username | string | `"Velero"` | The name that will appear as the sender of the Slack notifications |
 | slack.webhook_url | string | `"https://hooks.slack.com/services/T0/B0/XX"` | The URL for the Slack webhook where notifications will be sent. This should be the URL configured in your Slack workspace for receiving messages |
+| telegram.api_base_url | string | `"https://api.telegram.org"` | Telegram Bot API base URL (override only for proxies/self-hosted gateways) |
+| telegram.bot_token | string | `""` | Telegram bot token used to call Bot API sendMessage |
+| telegram.chat_id | string | `""` | Telegram chat ID (user, group, or channel) that receives notifications |
+| telegram.enabled | bool | `false` | A boolean flag that indicates if Telegram notifications are enabled |
+| telegram.failures_only | bool | `false` | A boolean flag that specifies if Telegram notifications should only be sent when a backup fails |
 | verbose | bool | `true` | A boolean value that enables or disables detailed logging. When set to true, the application outputs more detailed logs for debugging and monitoring purposes |
 
 ----------------------------------------------

@@ -53,6 +53,18 @@ email:
   # -- The recipient email address that will receive the notifications.
   to: "johndoe@gmail.com"
 
+telegram:
+  # -- A boolean flag that indicates if Telegram notifications are enabled
+  enabled: false
+  # -- A boolean flag that specifies if Telegram notifications should only be sent when a backup fails
+  failures_only: false
+  # -- Telegram bot token used to call Bot API sendMessage
+  bot_token: ""
+  # -- Telegram chat ID (user, group, or channel) that receives notifications
+  chat_id: ""
+  # -- Telegram Bot API base URL (override only for proxies/self-hosted gateways)
+  api_base_url: "https://api.telegram.org"
+
 resources:
   limits:
     # -- This value sets the maximum CPU the container can use

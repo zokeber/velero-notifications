@@ -25,7 +25,7 @@ type VeleroController struct {
 	Namespace        string
 	Interval         time.Duration
 	Verbose          bool
-	Notifiers        []notifications.Notifier
+	Notifier         notifications.Notifier
 	dynClient        dynamic.Interface
 	processedBackups map[string]string
 }
@@ -38,7 +38,7 @@ func formatTime(tStr string) string {
 	return t.Format("01/02/06 at 3:04 PM MST")
 }
 
-func NewVeleroController(namespace string, checkInterval int, verbose bool, notifiers []notifications.Notifier) (*VeleroController, error) {
+func NewVeleroController(namespace string, checkInterval int, verbose bool, notifier notifications.Notifier) (*VeleroController, error) {
 	var kubeconfig *string
 	var config *rest.Config
 	var err error
@@ -87,7 +87,7 @@ func NewVeleroController(namespace string, checkInterval int, verbose bool, noti
 		Namespace:        namespace,
 		Interval:         time.Duration(checkInterval) * time.Second,
 		Verbose:          verbose,
-		Notifiers:        notifiers,
+		Notifier:         notifier,
 		dynClient:        dynClient,
 		processedBackups: make(map[string]string),
 	}, nil
@@ -109,10 +109,12 @@ func (vc *VeleroController) Run(ctx context.Context) {
 }
 
 func (vc *VeleroController) notifyAll(status, message string) {
-	for _, notifier := range vc.Notifiers {
-		if err := notifier.Notify(status, message); err != nil {
-			log.Printf("Error sending notifications: %v", err)
-		}
+	if vc.Notifier == nil {
+		return
+	}
+
+	if err := vc.Notifier.Notify(status, message); err != nil {
+		log.Printf("Error sending notifications: %v", err)
 	}
 }
 

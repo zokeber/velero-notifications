@@ -7,14 +7,15 @@
 
 
 ## Overview
-Velero Notifications is a Golang-based controller designed to monitor Velero backups in your Kubernetes cluster and send notifications via Slack or Email when backups complete successfully or fail. The controller uses the Kubernetes dynamic client to query backup resources, track state changes, and notify only once when a new backup is finishes.
+Velero Notifications is a Golang-based controller designed to monitor Velero backups in your Kubernetes cluster and send notifications via Slack, Telegram, or Email when backups complete successfully or fail. The controller uses the Kubernetes dynamic client to query backup resources, track state changes, and notify only once when a new backup is finished.
 
 When running locally, the application uses your local kubeconfig. When deployed in-cluster, it automatically uses the in-cluster configuration.
 
 ## Features
 
 - **Backup Monitoring:** Detects when new backups begin (`InProgress`) and notifies on completion or failure.
-- **Notification Channels:** Sends notifications through Slack and Email (with support for additional channels in the future).
+- **Notification Channels:** Sends notifications through Slack, Telegram, and Email.
+- **Unified Notifier Interface:** Uses a shared notifier interface with a multi-notifier aggregator, so one backup event can fan out to multiple channels.
 - **Customizable Configuration:** Fully configurable via a YAML file for logging, backup intervals, and notification settings.
 - **Helm Chart Packaging:** Easily deployable in any Kubernetes cluster using our Helm chart.
 
@@ -54,7 +55,7 @@ The application is configured via a values yaml file. Create a custom values fil
 helm upgrade velero-notifications zokeber-velero-notifications/velero-notifications --namespace velero -f custom-values.yaml
 ```
 
-An example configuration (in the Helm chart's ) is:
+An example configuration from the Helm chart values file is:
 
 ```yaml
 namespace: "velero"
@@ -77,20 +78,57 @@ email:
   password: "password"
   from: "username@gmail.com"
   to: "notifications@gmail.com"
+
+telegram:
+  enabled: false
+  failures_only: false
+  bot_token: "123456:ABCDEF..."
+  chat_id: "-1001234567890"
+  api_base_url: "https://api.telegram.org"
 ```
 
-Please looking at the [Helm Chart Readme file](https://github.com/zokeber/velero-notifications/blob/main/charts/velero-notifications/README.md) to setting up or overriding some values.
+Please refer to the [Helm Chart README](https://github.com/zokeber/velero-notifications/blob/main/charts/velero-notifications/README.md) to configure or override values.
+
+## Local Config Example
+
+The runtime configuration file is located at config/config.yaml and uses nested notification settings:
+
+```yaml
+notifications:
+  notification_prefix: "[Velero]"
+  slack:
+    enabled: true
+    failures_only: false
+    webhook_url: "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX"
+    channel: "velero"
+    username: "Velero"
+  email:
+    enabled: false
+    failures_only: false
+    smtp_server: ""
+    smtp_port: 587
+    username: ""
+    password: ""
+    from: ""
+    to: ""
+  telegram:
+    enabled: false
+    failures_only: false
+    bot_token: ""
+    chat_id: ""
+    api_base_url: "https://api.telegram.org"
+```
 
 ## Testing Against a Kubernetes Cluster
 
-Use this flow to validate Slack notifications against a real cluster.
+Use this flow to validate Slack or Telegram notifications against a real cluster.
 
 ### Prerequisites
 
 - `kubectl` and `velero` CLI installed and configured.
 - Velero installed in the target cluster (namespace `velero` by default).
-- `config/config.yaml` updated with valid Slack settings (`notifications.slack.enabled`, `webhook_url`, `channel`, `username`).
-- The webhook URL should be kept secret and never committed to git.
+- `config/config.yaml` updated with valid Slack settings (`notifications.slack.enabled`, `webhook_url`, `channel`, `username`) and/or Telegram settings (`notifications.telegram.enabled`, `bot_token`, `chat_id`).
+- Webhook URLs and bot tokens should be kept secret and never committed to git.
 
 ### 1) Switch to the context where Velero is installed
 
@@ -116,7 +154,7 @@ velero backup create vn-test --include-namespaces default --wait
 ```
 
 Expected result:
-- A new Slack message is posted to the configured channel.
+- A new Slack message is posted to the configured channel and/or a Telegram message is posted to the configured chat.
 - The message includes status and backup details from the completed backup.
 
 ### 4) Validate and cleanup
@@ -126,9 +164,9 @@ velero backup describe vn-test --details
 velero backup delete vn-test --confirm
 ```
 
-If no Slack message is sent, verify:
-- `notifications.slack.enabled: true` in `config/config.yaml`
-- `notifications.slack.failures_only` behavior
+If no message is sent, verify:
+- `notifications.slack.enabled: true` and/or `notifications.telegram.enabled: true` in `config/config.yaml`
+- `notifications.slack.failures_only` and/or `notifications.telegram.failures_only` behavior
 - Velero backup phase transitions and application logs
 
 ## Contributing

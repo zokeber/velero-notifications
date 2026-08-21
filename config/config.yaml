@@ -20,3 +20,9 @@ notifications:
     password: ""
     from: ""
     to: ""
+  telegram:
+    enabled: false
+    failures_only: false
+    bot_token: ""
+    chat_id: ""
+    api_base_url: "https://api.telegram.org"
